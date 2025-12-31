@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}Tentang - XGBoost Risk Prediction{% endblock %}
+
+{% block content %}
+<section class="about-section">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="page-title">Tentang Aplikasi</h1>
+            <p class="page-subtitle">XGBoost Risk Prediction - Modul 14 Pembelajaran Mesin</p>
+        </div>
+        
+        <div class="about-grid">
+            <div class="about-card glass-card">
+                <h2 class="about-title">Tentang XGBoost Risk Prediction</h2>
+                <p>
+                    XGBoost Risk Prediction adalah aplikasi pembelajaran mesin yang dirancang untuk memprediksi risiko kredit 
+                    menggunakan algoritma XGBoost. Aplikasi ini menggabungkan model machine learning canggih dengan antarmuka pengguna 
+                    yang intuitif untuk memberikan prediksi risiko yang akurat dan dapat dipercaya.
+                </p>
+            </div>
+            
+            <div class="about-card glass-card">
+                <h3 class="card-title">Algoritma XGBoost</h3>
+                <p>XGBoost (eXtreme Gradient Boosting) adalah algoritma machine learning berbasis ensemble yang menggabungkan beberapa decision trees untuk memberikan prediksi akurat.</p>
+                <ul class="feature-list">
+                    <li>AUC: 0.9964 (sangat tinggi)</li>
+                    <li>AP: 0.9962</li>
+                    <li>Efisiensi komputasi excellent</li>
+                    <li>Feature importance yang informatif</li>
+                </ul>
+            </div>
+            
+            <div class="about-card glass-card">
+                <h3 class="card-title">Dataset</h3>
+                <p>Model dilatih menggunakan dataset 2019 berkualitas tinggi:</p>
+                <ul class="feature-list">
+                    <li><strong>2.019</strong> sampel data</li>
+                    <li><strong>8</strong> fitur input untuk prediksi</li>
+                    <li><strong>2</strong> kelas target (0=Low Risk, 1=High Risk)</li>
+                    <li>Data preprocessing dan normalisasi menyeluruh</li>
+                </ul>
+            </div>
+            
+            <div class="about-card glass-card">
+                <h3 class="card-title">Threshold Optimization</h3>
+                <p>Model menggunakan threshold optimal <strong>0.15</strong>:</p>
+                <ul class="feature-list">
+                    <li>F1-Score optimization</li>
+                    <li>Precision-Recall curve analysis</li>
+                    <li>ROC curve analysis</li>
+                    <li>Balance recall vs precision</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="about-card glass-card features-card">
+            <h2 class="about-title">8 Fitur Input Model</h2>
+            <div class="features-table-wrapper">
+                <table class="features-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fitur</th>
+                            <th>Tipe</th>
+                            <th>Deskripsi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td><strong>monthly_income</strong></td>
+                            <td>Numerik</td>
+                            <td>Pendapatan bulanan</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td><strong>monthly_expense</strong></td>
+                            <td>Numerik</td>
+                            <td>Pengeluaran bulanan</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td><strong>age</strong></td>
+                            <td>Numerik</td>
+                            <td>Usia peminjam (tahun)</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td><strong>has_smartphone</strong></td>
+                            <td>Biner (0/1)</td>
+                            <td>Memiliki smartphone</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td><strong>has_wallet</strong></td>
+                            <td>Biner (0/1)</td>
+                            <td>Memiliki wallet digital</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td><strong>avg_wallet_balance</strong></td>
+                            <td>Numerik</td>
+                            <td>Rata-rata balance wallet</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td><strong>on_time_payment_ratio</strong></td>
+                            <td>Rasio (0-1)</td>
+                            <td>Pembayaran tepat waktu %</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td><strong>num_loans_taken</strong></td>
+                            <td>Numerik</td>
+                            <td>Jumlah pinjaman</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="about-card glass-card usage-card">
+            <h2 class="about-title">Cara Menggunakan</h2>
+            <ol class="usage-list">
+                <li>Kunjungi halaman <a href="{{ url_for('predict') }}">Prediksi</a></li>
+                <li>Isi semua 8 fitur dengan data yang relevan</li>
+                <li>Klik "Isi Contoh" untuk melihat sample data (opsional)</li>
+                <li>Klik "Prediksi Risiko" untuk mendapatkan hasil</li>
+                <li>Lihat badge "Low Risk" atau "High Risk" + probabilitas</li>
+            </ol>
+        </div>
+    </div>
+</section>
+
+<style>
+.about-section {
+    padding: var(--spacing-lg) 0 var(--spacing-xl);
+}
+
+.about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+}
+
+.about-card {
+    padding: var(--spacing-xl);
+}
+
+.about-card.features-card {
+    margin-bottom: var(--spacing-xl);
+    padding: var(--spacing-xl);
+}
+
+.about-card.usage-card {
+    padding: var(--spacing-xl);
+}
+
+.about-title {
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    margin-bottom: var(--spacing-md);
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.card-title {
+    font-size: 1.125rem;
+    margin-bottom: var(--spacing-md);
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.about-card p {
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: var(--spacing-md);
+}
+
+.feature-list {
+    list-style: none;
+    padding-left: 0;
+    margin: var(--spacing-md) 0 0 0;
+}
+
+.feature-list li {
+    padding: var(--spacing-sm) 0;
+    padding-left: var(--spacing-lg);
+    position: relative;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.feature-list li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: var(--neon-cyan);
+    font-weight: bold;
+}
+
+.features-table-wrapper {
+    overflow-x: auto;
+    margin-top: var(--spacing-lg);
+    border-radius: var(--radius-md);
+}
+
+.features-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: transparent;
+}
+
+.features-table thead {
+    background: rgba(77, 238, 234, 0.1);
+    border-bottom: 2px solid var(--glass-border);
+}
+
+.features-table th {
+    padding: var(--spacing-md);
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9375rem;
+}
+
+.features-table td {
+    padding: var(--spacing-md);
+    border-bottom: 1px solid rgba(77, 238, 234, 0.1);
+    color: var(--text-secondary);
+}
+
+.features-table tbody tr:hover {
+    background: rgba(77, 238, 234, 0.05);
+}
+
+.features-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.usage-list {
+    list-style: decimal;
+    padding-left: var(--spacing-xl);
+    margin: var(--spacing-md) 0 0 0;
+    color: var(--text-secondary);
+    line-height: 2;
+}
+
+.usage-list li {
+    margin-bottom: var(--spacing-sm);
+    padding-left: var(--spacing-sm);
+}
+
+.usage-list a {
+    color: var(--neon-cyan);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.usage-list a:hover {
+    color: var(--neon-purple);
+    text-decoration: underline;
+}
+
+@media (max-width: 1024px) {
+    .about-grid {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: var(--spacing-md);
+    }
+}
+
+@media (max-width: 768px) {
+    .about-section {
+        padding: var(--spacing-md) 0 var(--spacing-lg);
+    }
+    
+    .about-grid {
+        grid-template-columns: 1fr;
+        margin-bottom: var(--spacing-lg);
+    }
+    
+    .about-card {
+        padding: var(--spacing-lg);
+    }
+    
+    .about-card.features-card,
+    .about-card.usage-card {
+        padding: var(--spacing-lg);
+        margin-bottom: var(--spacing-lg);
+    }
+    
+    .features-table-wrapper {
+        margin-top: var(--spacing-md);
+    }
+    
+    .features-table th,
+    .features-table td {
+        padding: var(--spacing-sm);
+        font-size: 0.875rem;
+    }
+    
+    .usage-list {
+        padding-left: var(--spacing-lg);
+        line-height: 1.8;
+    }
+}
+
+@media (max-width: 420px) {
+    .features-table {
+        font-size: 0.8125rem;
+    }
+    
+    .features-table th,
+    .features-table td {
+        padding: var(--spacing-xs) var(--spacing-sm);
+    }
+}
+</style>
+{% endblock %}

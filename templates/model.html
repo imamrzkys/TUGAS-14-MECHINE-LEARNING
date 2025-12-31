@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+
+{% block title %}Hasil Model - XGBoost Risk Prediction{% endblock %}
+
+{% block content %}
+<section class="model-section">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="page-title">Hasil Model XGBoost</h1>
+            <p class="page-subtitle">Metrik Evaluasi, Confusion Matrix, dan Visualisasi Performa</p>
+        </div>
+        
+        <!-- Model Performance Summary -->
+        <div class="performance-summary glass-card">
+            <h2 class="summary-title">Model Performance Summary</h2>
+            
+            <div class="metrics-table-wrapper">
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th>Metrik</th>
+                            <th>Nilai</th>
+                            <th>Interpretasi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>AUC (Area Under Curve)</strong></td>
+                            <td class="metric-value-cell">0.9964</td>
+                            <td>Sangat baik - model dapat membedakan kelas dengan sangat akurat</td>
+                        </tr>
+                        <tr>
+                            <td><strong>AP (Average Precision)</strong></td>
+                            <td class="metric-value-cell">0.9962</td>
+                            <td>Precision dan recall balance yang excellent untuk prediksi positif</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Accuracy (Test Set)</strong></td>
+                            <td class="metric-value-cell">96.53%</td>
+                            <td>Persentase prediksi benar dari total prediksi</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Precision (Class 1)</strong></td>
+                            <td class="metric-value-cell">95.00%</td>
+                            <td>Dari prediksi High Risk, 95% benar-benar High Risk</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Recall (Class 1)</strong></td>
+                            <td class="metric-value-cell">98.00%</td>
+                            <td>Dari semua High Risk, 98% berhasil dideteksi</td>
+                        </tr>
+                        <tr>
+                            <td><strong>F1-Score (Class 1)</strong></td>
+                            <td class="metric-value-cell">96.00%</td>
+                            <td>Harmonic mean precision dan recall</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Optimal Threshold</strong></td>
+                            <td class="metric-value-cell">0.15</td>
+                            <td>Probability threshold untuk klasifikasi High Risk</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Confusion Matrix Cards -->
+        <div class="confusion-matrix-section">
+            <h2 class="section-title">Confusion Matrix</h2>
+            
+            <div class="cm-cards-grid">
+                <div class="cm-card glass-card cm-tn">
+                    <div class="cm-value">210</div>
+                    <div class="cm-label">True Negative (TN)</div>
+                    <div class="cm-desc">Low Risk diprediksi benar</div>
+                </div>
+                
+                <div class="cm-card glass-card cm-fp">
+                    <div class="cm-value">10</div>
+                    <div class="cm-label">False Positive (FP)</div>
+                    <div class="cm-desc">Low Risk diprediksi salah sebagai High Risk</div>
+                </div>
+                
+                <div class="cm-card glass-card cm-fn">
+                    <div class="cm-value">4</div>
+                    <div class="cm-label">False Negative (FN)</div>
+                    <div class="cm-desc">High Risk diprediksi salah sebagai Low Risk</div>
+                </div>
+                
+                <div class="cm-card glass-card cm-tp">
+                    <div class="cm-value">180</div>
+                    <div class="cm-label">True Positive (TP)</div>
+                    <div class="cm-desc">High Risk diprediksi benar</div>
+                </div>
+            </div>
+            
+            <div class="cm-interpretation glass-card">
+                <p><strong>Interpretasi:</strong> Model dengan benar mengidentifikasi 210 kasus Low Risk (TN) dan 180 kasus High Risk (TP). Ada 4 false negatives (High Risk terlewat) dan 10 false positives (false alarm). Tingkat akurasi secara keseluruhan mencapai 96.53%.</p>
+            </div>
+        </div>
+        
+        <!-- Visualizations -->
+        <div class="visualizations-section">
+            <h2 class="section-title">Visualisasi Model</h2>
+            
+            <!-- Confusion Matrix Image -->
+            <div class="viz-section">
+                <div class="viz-description">
+                    <p>Confusion Matrix menunjukkan distribusi prediksi model. Diagonal utama (TN dan TP) menunjukkan prediksi yang benar, sementara off-diagonal (FP dan FN) menunjukkan kesalahan prediksi. Model menunjukkan performa yang sangat baik dengan sedikit false negatives dan false positives.</p>
+                </div>
+                <div class="image-wrapper-container">
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/04_confusion_matrix_final.png') }}" alt="Confusion Matrix" />
+                        <div class="image-caption">Gambar 1. Confusion Matrix - Visualisasi prediksi model terhadap data test</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ROC Curve -->
+            <div class="viz-section">
+                <div class="viz-description">
+                    <p>Kurva ROC menunjukkan trade-off antara True Positive Rate dan False Positive Rate. AUC 0.9964 menunjukkan kurva yang sangat dekat dengan pojok kiri atas (ideal), yang berarti model memiliki kemampuan diskriminasi yang sangat baik antara kelas Low Risk dan High Risk.</p>
+                </div>
+                <div class="image-wrapper-container">
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/05_roc_curve.png') }}" alt="ROC Curve" />
+                        <div class="image-caption">Gambar 2. ROC Curve - Area Under Curve (AUC) = 0.9964</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Precision-Recall Curve -->
+            <div class="viz-section">
+                <div class="viz-description">
+                    <p>Kurva PR menunjukkan hubungan antara Precision dan Recall pada berbagai threshold. AP 0.9962 menunjukkan area di bawah kurva sangat besar, indikasi performa excellent. Model mampu mempertahankan precision tinggi sambil menjaga recall yang juga tinggi.</p>
+                </div>
+                <div class="image-wrapper-container">
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/06_pr_curve.png') }}" alt="Precision-Recall Curve" />
+                        <div class="image-caption">Gambar 3. Precision-Recall Curve - Average Precision (AP) = 0.9962</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Feature Importance -->
+            <div class="viz-section">
+                <div class="viz-description">
+                    <p>Grafik ini menunjukkan kontribusi setiap fitur dalam pengambilan keputusan model. Fitur dengan importance tinggi lebih berpengaruh pada prediksi. Dapat dilihat bahwa beberapa fitur memiliki kontribusi signifikan dalam membedakan antara Low Risk dan High Risk.</p>
+                </div>
+                <div class="image-wrapper-container">
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/07_feature_importance.png') }}" alt="Feature Importance" />
+                        <div class="image-caption">Gambar 4. Feature Importance - Kontribusi setiap fitur dalam prediksi</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PCA 2D -->
+            <div class="viz-section">
+                <div class="viz-description">
+                    <p>Visualisasi data 8-dimensi dalam 2 dimensi menggunakan Principal Component Analysis. Menunjukkan separabilitas antara kelas Low Risk dan High Risk dalam space yang direduksi. Kelas yang terpisah dengan jelas menunjukkan bahwa data memang dapat dipisahkan dengan baik.</p>
+                </div>
+                <div class="image-wrapper-container">
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/08_pca_2d.png') }}" alt="PCA 2D" />
+                        <div class="image-caption">Gambar 5. PCA 2D Projection - Visualisasi data dalam 2 dimensi utama</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.model-section {
+    padding: var(--spacing-lg) 0 var(--spacing-xl);
+}
+
+.performance-summary {
+    padding: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+}
+
+.summary-title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: var(--spacing-lg);
+    color: var(--text-primary);
+    text-align: center;
+}
+
+.metrics-table-wrapper {
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+}
+
+.metrics-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: transparent;
+}
+
+.metrics-table thead {
+    background: linear-gradient(135deg, rgba(77, 238, 234, 0.2), rgba(139, 92, 246, 0.2));
+    border-bottom: 2px solid var(--glass-border);
+}
+
+.metrics-table th {
+    padding: var(--spacing-md);
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9375rem;
+}
+
+.metrics-table td {
+    padding: var(--spacing-md);
+    border-bottom: 1px solid rgba(77, 238, 234, 0.1);
+    color: var(--text-secondary);
+}
+
+.metrics-table tbody tr:hover {
+    background: rgba(77, 238, 234, 0.05);
+}
+
+.metrics-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.metric-value-cell {
+    color: var(--neon-cyan) !important;
+    font-weight: 700 !important;
+    font-size: 1.125rem !important;
+}
+
+/* Confusion Matrix Section */
+.confusion-matrix-section {
+    margin-bottom: var(--spacing-2xl);
+}
+
+.confusion-matrix-section .section-title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: var(--spacing-lg);
+    text-align: center;
+}
+
+.cm-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+}
+
+.cm-card {
+    text-align: center;
+    padding: var(--spacing-xl);
+    border-radius: var(--radius-lg);
+}
+
+.cm-value {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    margin-bottom: var(--spacing-sm);
+}
+
+.cm-label {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-xs);
+    color: var(--text-primary);
+}
+
+.cm-desc {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.cm-tn .cm-value,
+.cm-tp .cm-value {
+    color: var(--neon-cyan);
+}
+
+.cm-fp .cm-value {
+    color: var(--neon-purple);
+}
+
+.cm-fn .cm-value {
+    color: var(--neon-pink);
+}
+
+.cm-interpretation {
+    padding: var(--spacing-lg);
+    border-left: 4px solid var(--neon-cyan);
+}
+
+.cm-interpretation p {
+    color: var(--text-primary);
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* Visualizations Section */
+.visualizations-section {
+    margin-top: var(--spacing-xl);
+    padding: 0;
+}
+
+.visualizations-section .section-title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: var(--spacing-xl);
+    text-align: center;
+}
+
+.viz-section {
+    margin-bottom: var(--spacing-2xl);
+    animation: fadeInUp 0.6s ease-out;
+    padding: 0 var(--spacing-md);
+}
+
+.viz-section:last-child {
+    margin-bottom: 0;
+}
+
+.viz-description {
+    background: var(--glass-bg);
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--neon-cyan);
+    margin-bottom: var(--spacing-xl);
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.viz-description p {
+    color: var(--text-primary);
+    line-height: 1.7;
+    margin: 0;
+}
+
+.image-wrapper-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+@media (max-width: 768px) {
+    .model-section {
+        padding: var(--spacing-md) 0 var(--spacing-lg);
+    }
+    
+    .performance-summary {
+        padding: var(--spacing-md);
+        margin-bottom: var(--spacing-lg);
+    }
+    
+    .cm-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--spacing-md);
+    }
+    
+    .metrics-table {
+        font-size: 0.875rem;
+    }
+    
+    .metrics-table th,
+    .metrics-table td {
+        padding: var(--spacing-sm);
+    }
+    
+    .viz-section {
+        margin-bottom: var(--spacing-xl);
+        padding: 0 var(--spacing-sm);
+    }
+    
+    .viz-description {
+        padding: var(--spacing-md);
+        margin-bottom: var(--spacing-lg);
+    }
+    
+    .image-wrapper-container {
+        padding: 0;
+    }
+}
+
+@media (max-width: 420px) {
+    .cm-cards-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

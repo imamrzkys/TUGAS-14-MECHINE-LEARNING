@@ -1,0 +1,399 @@
+{% extends "base.html" %}
+
+{% block title %}EDA - XGBoost Risk Prediction{% endblock %}
+
+{% block content %}
+<section class="eda-section">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="page-title">Exploratory Data Analysis</h1>
+            <p class="page-subtitle">Visualisasi dan Interpretasi Data Pelatihan</p>
+        </div>
+        
+        <!-- Class Distribution Section -->
+        <div class="eda-category">
+            <h2 class="category-title">1. Distribusi Kelas Target</h2>
+            
+            <div class="eda-images-grid">
+                <div class="eda-image-item">
+                    <div class="eda-description">
+                        <p>Visualisasi ini menunjukkan jumlah sampel untuk setiap kelas target. Dapat dilihat bahwa dataset memiliki komposisi yang cukup seimbang antara Low Risk (Class 0) dan High Risk (Class 1), sehingga tidak ada masalah class imbalance yang signifikan yang dapat mempengaruhi performa model.</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/01_class_count.png') }}" alt="Class Distribution Count" />
+                        <div class="image-caption">Gambar 1. Distribusi Kelas dalam Jumlah (Count)</div>
+                    </div>
+                </div>
+                
+                <div class="eda-image-item">
+                    <div class="eda-description">
+                        <p>Persentase relatif dari setiap kelas dalam dataset. Visualisasi ini membantu memahami proporsi masing-masing kelas dan memastikan bahwa distribusi cukup seimbang untuk pelatihan model yang efektif.</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/02_class_percent.png') }}" alt="Class Distribution Percent" />
+                        <div class="image-caption">Gambar 2. Distribusi Kelas dalam Persentase (%)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Correlation Section -->
+        <div class="eda-category">
+            <h2 class="category-title">2. Korelasi Antar Fitur</h2>
+            
+            <div class="eda-image-item">
+                <div class="eda-description">
+                    <p>Heatmap korelasi menunjukkan hubungan linear antar fitur numerik dan dengan target. Warna yang lebih gelap menunjukkan korelasi yang lebih kuat. Dapat dilihat bahwa beberapa fitur memiliki korelasi sedang dengan target, yang menunjukkan bahwa fitur-fitur tersebut memiliki potensi prediktif. Korelasi antar fitur juga dapat membantu mengidentifikasi multicollinearity.</p>
+                </div>
+                <div class="image-wrapper">
+                    <img src="{{ url_for('static', filename='plots/03_corr_heatmap.png') }}" alt="Correlation Heatmap" />
+                    <div class="image-caption">Gambar 3. Correlation Heatmap - Korelasi antar fitur numerik dan target</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Feature Distributions - Histograms -->
+        <div class="eda-category">
+            <h2 class="category-title">3. Distribusi Fitur Numerik (Histogram)</h2>
+            <p class="category-description">Distribusi nilai untuk setiap fitur numerik dalam dataset</p>
+            
+            <div class="eda-images-list">
+                <div class="eda-image-item">
+                    <div class="eda-description">
+                        <p>Distribusi pendapatan bulanan menunjukkan variasi yang signifikan. Sebagian besar data cenderung berada pada rentang nilai tertentu, dengan beberapa outliers pada nilai tinggi. Distribusi ini mungkin memerlukan normalisasi atau transformasi untuk model machine learning.</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/hist_monthly_income.png') }}" alt="Monthly Income Distribution" />
+                        <div class="image-caption">Gambar 4. Distribusi Monthly Income</div>
+                    </div>
+                </div>
+                
+                <div class="eda-image-item">
+                    <div class="eda-description">
+                        <p>Distribusi pengeluaran bulanan menunjukkan pola yang menarik. Variasi dalam pengeluaran dapat menjadi indikator penting untuk prediksi risiko kredit, terutama jika dibandingkan dengan pendapatan (rasio expense/income).</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/hist_monthly_expense.png') }}" alt="Monthly Expense Distribution" />
+                        <div class="image-caption">Gambar 5. Distribusi Monthly Expense</div>
+                    </div>
+                </div>
+                
+                <div class="eda-image-item">
+                    <div class="eda-description">
+                        <p>Distribusi usia menunjukkan pola demografis dari dataset. Usia dapat menjadi faktor penting dalam prediksi risiko, dengan kelompok usia tertentu mungkin menunjukkan pola risiko yang berbeda.</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/hist_age.png') }}" alt="Age Distribution" />
+                        <div class="image-caption">Gambar 6. Distribusi Age</div>
+                    </div>
+                </div>
+                
+                <div class="eda-image-item">
+                    <div class="eda-description">
+                        <p>Distribusi rata-rata saldo wallet menunjukkan variasi yang signifikan. Saldo wallet yang lebih tinggi mungkin mengindikasikan stabilitas keuangan yang lebih baik, yang dapat mempengaruhi tingkat risiko.</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/hist_avg_wallet_balance.png') }}" alt="Wallet Balance Distribution" />
+                        <div class="image-caption">Gambar 7. Distribusi Average Wallet Balance</div>
+                    </div>
+                </div>
+                
+                <div class="eda-image-item">
+                    <div class="eda-description">
+                        <p>Rasio pembayaran tepat waktu adalah indikator penting dari kredit. Distribusi yang condong ke nilai tinggi menunjukkan bahwa sebagian besar individu memiliki catatan pembayaran yang baik. Fitur ini kemungkinan besar sangat penting dalam prediksi risiko.</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/hist_on_time_payment_ratio.png') }}" alt="Payment Ratio Distribution" />
+                        <div class="image-caption">Gambar 8. Distribusi On-Time Payment Ratio</div>
+                    </div>
+                </div>
+                
+                <div class="eda-image-item">
+                    <div class="eda-description">
+                        <p>Distribusi jumlah pinjaman yang pernah diambil menunjukkan pola penggunaan kredit. Jumlah pinjaman yang lebih banyak dapat mengindikasikan berbagai hal - bisa menunjukkan pengalaman kredit yang baik atau sebaliknya tergantung konteks lainnya.</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/hist_num_loans_taken.png') }}" alt="Number of Loans Distribution" />
+                        <div class="image-caption">Gambar 9. Distribusi Number of Loans Taken</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Box Plots Section -->
+        <div class="eda-category">
+            <h2 class="category-title">4. Box Plot untuk Deteksi Outlier</h2>
+            <p class="category-description">Visualisasi box plot untuk mengidentifikasi outliers dan distribusi data</p>
+            
+            <div class="eda-images-list">
+                <div class="eda-image-item">
+                    <div class="eda-description">
+                        <p>Box plot menunjukkan adanya outliers pada pendapatan bulanan. Outliers ini perlu ditangani dengan hati-hati - bisa dipertahankan jika merupakan data yang valid, atau perlu transformasi untuk mengurangi pengaruhnya terhadap model.</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/box_monthly_income.png') }}" alt="Monthly Income Box Plot" />
+                        <div class="image-caption">Gambar 10. Box Plot Monthly Income</div>
+                    </div>
+                </div>
+                
+                <div class="eda-image-item">
+                    <div class="eda-description">
+                        <p>Box plot pengeluaran menunjukkan variasi dan outliers yang signifikan. Perbandingan antara pengeluaran dan pendapatan (savings ratio) mungkin lebih informatif daripada nilai absolut.</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/box_monthly_expense.png') }}" alt="Monthly Expense Box Plot" />
+                        <div class="image-caption">Gambar 11. Box Plot Monthly Expense</div>
+                    </div>
+                </div>
+                
+                <div class="eda-image-item">
+                    <div class="eda-description">
+                        <p>Distribusi usia menunjukkan rentang yang wajar dengan sedikit outliers. Fitur usia umumnya tidak memerlukan transformasi khusus, tetapi dapat dikategorikan jika diperlukan.</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/box_age.png') }}" alt="Age Box Plot" />
+                        <div class="image-caption">Gambar 12. Box Plot Age</div>
+                    </div>
+                </div>
+                
+                <div class="eda-image-item">
+                    <div class="eda-description">
+                        <p>Box plot saldo wallet menunjukkan adanya outliers yang signifikan, terutama pada nilai tinggi. Outliers ini mungkin mewakili individu dengan kemampuan keuangan yang sangat baik, yang merupakan informasi penting untuk prediksi.</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/box_avg_wallet_balance.png') }}" alt="Wallet Balance Box Plot" />
+                        <div class="image-caption">Gambar 13. Box Plot Average Wallet Balance</div>
+                    </div>
+                </div>
+                
+                <div class="eda-image-item">
+                    <div class="eda-description">
+                        <p>Box plot rasio pembayaran menunjukkan distribusi yang relatif baik dengan sedikit outliers pada nilai rendah. Nilai rendah pada fitur ini mungkin menjadi indikator penting untuk prediksi risiko tinggi.</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/box_on_time_payment_ratio.png') }}" alt="Payment Ratio Box Plot" />
+                        <div class="image-caption">Gambar 14. Box Plot On-Time Payment Ratio</div>
+                    </div>
+                </div>
+                
+                <div class="eda-image-item">
+                    <div class="eda-description">
+                        <p>Box plot jumlah pinjaman menunjukkan adanya beberapa outliers pada nilai tinggi. Jumlah pinjaman yang sangat tinggi mungkin mengindikasikan ketergantungan kredit atau sebaliknya menunjukkan pengalaman yang baik, tergantung konteks lainnya.</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('static', filename='plots/box_num_loans_taken.png') }}" alt="Number of Loans Box Plot" />
+                        <div class="image-caption">Gambar 15. Box Plot Number of Loans Taken</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Key Insights Summary -->
+        <div class="insights-summary glass-card">
+            <h2 class="insights-title">Key Insights dari EDA</h2>
+            <div class="insights-grid">
+                <div class="insight-item">
+                    <div class="insight-icon">📊</div>
+                    <h3>Distribusi Kelas</h3>
+                    <p>Dataset memiliki komposisi yang seimbang antara Low Risk dan High Risk, sehingga tidak ada masalah class imbalance yang signifikan.</p>
+                </div>
+                
+                <div class="insight-item">
+                    <div class="insight-icon">🔢</div>
+                    <h3>Fitur Numerik</h3>
+                    <p>Fitur seperti monthly_income dan monthly_expense memiliki range yang lebar (0 hingga jutaan). Normalisasi diperlukan untuk model optimal.</p>
+                </div>
+                
+                <div class="insight-item">
+                    <div class="insight-icon">⚖️</div>
+                    <h3>Fitur Biner</h3>
+                    <p>has_smartphone dan has_wallet adalah fitur boolean (0/1) yang menunjukkan kepemilikan perangkat digital dan akses layanan keuangan.</p>
+                </div>
+                
+                <div class="insight-item">
+                    <div class="insight-icon">🔗</div>
+                    <h3>Korelasi Fitur</h3>
+                    <p>Beberapa fitur menunjukkan korelasi sedang dengan target. monthly_expense dan on_time_payment_ratio menunjukkan pengaruh signifikan pada risiko.</p>
+                </div>
+                
+                <div class="insight-item">
+                    <div class="insight-icon">⚠️</div>
+                    <h3>Outliers</h3>
+                    <p>Ada beberapa outliers dalam fitur numerik, terutama dalam monthly_income dan avg_wallet_balance yang sangat tinggi. Outliers ini dipertahankan karena valid dan informatif.</p>
+                </div>
+                
+                <div class="insight-item">
+                    <div class="insight-icon">✅</div>
+                    <h3>Data Quality</h3>
+                    <p>Dataset relatif clean dengan missing values minimal, memudahkan model training tanpa imputation yang rumit.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.eda-section {
+    padding: var(--spacing-lg) 0 var(--spacing-xl);
+}
+
+.eda-category {
+    margin-bottom: var(--spacing-xl);
+    padding: 0 var(--spacing-md);
+}
+
+.category-title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: var(--spacing-md);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 3px solid var(--neon-cyan);
+    color: var(--text-primary);
+}
+
+.category-description {
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-lg);
+    font-size: 1rem;
+}
+
+.eda-images-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: var(--spacing-xl);
+}
+
+.eda-images-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.eda-image-item {
+    animation: fadeInUp 0.6s ease-out;
+    padding: 0 var(--spacing-md);
+    margin-bottom: var(--spacing-2xl);
+}
+
+.eda-image-item:last-child {
+    margin-bottom: 0;
+}
+
+.eda-description {
+    background: var(--glass-bg);
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--neon-cyan);
+    margin-bottom: var(--spacing-xl);
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.eda-description p {
+    color: var(--text-primary);
+    line-height: 1.7;
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
+.eda-image-item .image-wrapper {
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Insights Summary */
+.insights-summary {
+    margin-top: var(--spacing-2xl);
+    padding: var(--spacing-xl);
+}
+
+.insights-title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: var(--spacing-xl);
+    text-align: center;
+    color: var(--text-primary);
+}
+
+.insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+.insight-item {
+    background: var(--glass-bg);
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--neon-cyan);
+    transition: all 0.3s ease;
+}
+
+.insight-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 30px rgba(77, 238, 234, 0.3);
+    border-color: var(--neon-purple);
+}
+
+.insight-icon {
+    font-size: 2.5rem;
+    margin-bottom: var(--spacing-sm);
+    filter: drop-shadow(0 0 10px rgba(77, 238, 234, 0.5));
+}
+
+.insight-item h3 {
+    font-size: 1.125rem;
+    margin-bottom: var(--spacing-sm);
+    color: var(--text-primary);
+}
+
+.insight-item p {
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
+@media (max-width: 1024px) {
+    .eda-images-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .eda-section {
+        padding: var(--spacing-md) 0 var(--spacing-lg);
+    }
+    
+    .eda-category {
+        margin-bottom: var(--spacing-lg);
+        padding: 0 var(--spacing-sm);
+    }
+    
+    .eda-image-item {
+        padding: 0;
+        margin-bottom: var(--spacing-xl);
+    }
+    
+    .eda-description {
+        padding: var(--spacing-md);
+        margin-bottom: var(--spacing-lg);
+    }
+    
+    .insights-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .insights-summary {
+        padding: var(--spacing-lg);
+        margin: var(--spacing-lg) var(--spacing-sm) 0;
+    }
+}
+
+@media (max-width: 420px) {
+    .category-title {
+        font-size: 1.25rem;
+    }
+}
+</style>
+{% endblock %}

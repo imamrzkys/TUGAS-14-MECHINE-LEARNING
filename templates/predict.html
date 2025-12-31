@@ -1,0 +1,569 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Prediksi Risiko - XGBoost Risk Prediction{% endblock %}
+
+{% block content %}
+<section class="predict-section">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="page-title">Prediksi Risiko Kredit</h1>
+            <p class="page-subtitle">Masukkan data untuk mendapatkan prediksi risiko kredit menggunakan model XGBoost</p>
+        </div>
+        
+        {% if errors %}
+        <div class="alert alert-error">
+            <div class="alert-content">
+                <h3>Terjadi Kesalahan:</h3>
+                <ul class="error-list">
+                    {% for error in errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="predict-container">
+            <div class="form-card glass-card">
+                <div class="form-header">
+                    <h2 class="form-title">Form Input Data</h2>
+                    <p class="form-description">Isi 8 fitur berikut untuk prediksi (semua field wajib diisi)</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('predict') }}" id="predictForm" novalidate>
+                    <!-- Row 1: monthly_income, monthly_expense -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="monthly_income" class="form-label">
+                                Monthly Income <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="number" 
+                                name="monthly_income" 
+                                id="monthly_income"
+                                class="form-input"
+                                placeholder="Contoh: 1039"
+                                step="0.01"
+                                min="0"
+                                value="{{ form_data.monthly_income or '' }}"
+                                required
+                            />
+                            <div class="form-hint">Pendapatan bulanan dalam rupiah (minimal 0)</div>
+                            <div class="form-error" id="error-monthly_income"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="monthly_expense" class="form-label">
+                                Monthly Expense <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="number" 
+                                name="monthly_expense" 
+                                id="monthly_expense"
+                                class="form-input"
+                                placeholder="Contoh: 24760"
+                                step="0.01"
+                                min="0"
+                                value="{{ form_data.monthly_expense or '' }}"
+                                required
+                            />
+                            <div class="form-hint">Pengeluaran bulanan dalam rupiah (minimal 0)</div>
+                            <div class="form-error" id="error-monthly_expense"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Row 2: age, has_smartphone -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="age" class="form-label">
+                                Age <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="number" 
+                                name="age" 
+                                id="age"
+                                class="form-input"
+                                placeholder="Contoh: 30"
+                                step="1"
+                                min="0"
+                                value="{{ form_data.age or '' }}"
+                                required
+                            />
+                            <div class="form-hint">Usia dalam tahun (minimal 0)</div>
+                            <div class="form-error" id="error-age"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="has_smartphone" class="form-label">
+                                Has Smartphone <span class="required">*</span>
+                            </label>
+                            <select name="has_smartphone" id="has_smartphone" class="form-input" required>
+                                <option value="">Pilih opsi...</option>
+                                <option value="0" {% if form_data.has_smartphone == "0" %}selected{% endif %}>Tidak (0)</option>
+                                <option value="1" {% if form_data.has_smartphone == "1" %}selected{% endif %}>Ya (1)</option>
+                            </select>
+                            <div class="form-hint">Memiliki smartphone: 0 = Tidak, 1 = Ya</div>
+                            <div class="form-error" id="error-has_smartphone"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Row 3: has_wallet, avg_wallet_balance -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="has_wallet" class="form-label">
+                                Has Wallet <span class="required">*</span>
+                            </label>
+                            <select name="has_wallet" id="has_wallet" class="form-input" required>
+                                <option value="">Pilih opsi...</option>
+                                <option value="0" {% if form_data.has_wallet == "0" %}selected{% endif %}>Tidak (0)</option>
+                                <option value="1" {% if form_data.has_wallet == "1" %}selected{% endif %}>Ya (1)</option>
+                            </select>
+                            <div class="form-hint">Memiliki wallet: 0 = Tidak, 1 = Ya</div>
+                            <div class="form-error" id="error-has_wallet"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="avg_wallet_balance" class="form-label">
+                                Avg Wallet Balance <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="number" 
+                                name="avg_wallet_balance" 
+                                id="avg_wallet_balance"
+                                class="form-input"
+                                placeholder="Contoh: 19500"
+                                step="0.01"
+                                min="0"
+                                value="{{ form_data.avg_wallet_balance or '' }}"
+                                required
+                            />
+                            <div class="form-hint">Rata-rata balance wallet dalam rupiah (minimal 0)</div>
+                            <div class="form-error" id="error-avg_wallet_balance"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Row 4: on_time_payment_ratio, num_loans_taken -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="on_time_payment_ratio" class="form-label">
+                                On-Time Payment Ratio <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="number" 
+                                name="on_time_payment_ratio" 
+                                id="on_time_payment_ratio"
+                                class="form-input"
+                                placeholder="Contoh: 0.93"
+                                step="0.01"
+                                min="0"
+                                max="1"
+                                value="{{ form_data.on_time_payment_ratio or '' }}"
+                                required
+                            />
+                            <div class="form-hint">Rasio pembayaran tepat waktu (0-1, contoh: 0.93 untuk 93%)</div>
+                            <div class="form-error" id="error-on_time_payment_ratio"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="num_loans_taken" class="form-label">
+                                Number of Loans Taken <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="number" 
+                                name="num_loans_taken" 
+                                id="num_loans_taken"
+                                class="form-input"
+                                placeholder="Contoh: 0"
+                                step="1"
+                                min="0"
+                                value="{{ form_data.num_loans_taken or '' }}"
+                                required
+                            />
+                            <div class="form-hint">Jumlah pinjaman yang pernah diambil (minimal 0)</div>
+                            <div class="form-error" id="error-num_loans_taken"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-lg" id="predictBtn">
+                            Prediksi Risiko
+                        </button>
+                        
+                        <button type="button" class="btn btn-secondary" id="autofillHighRiskBtn">
+                            Isi Contoh: Risiko Tinggi
+                        </button>
+                        
+                        <button type="button" class="btn btn-secondary" id="autofillLowRiskBtn">
+                            Isi Contoh: Risiko Rendah
+                        </button>
+                        
+                        <button type="button" class="btn btn-outline" id="clearFormBtn">
+                            Bersihkan Form
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Prediction Result -->
+        {% if result %}
+        <div class="result-card glass-card" id="resultCard">
+            <div class="result-header">
+                <h2 class="result-title">Hasil Prediksi</h2>
+            </div>
+            
+            <div class="result-body">
+                <!-- Prediction Badge -->
+                <div class="prediction-badge-container">
+                    <div class="prediction-badge {% if result.pred_class == 1 %}badge-high-risk{% else %}badge-low-risk{% endif %}">
+                        <span class="badge-icon">
+                            {% if result.pred_class == 1 %}⚠️{% else %}✅{% endif %}
+                        </span>
+                        <span class="badge-value">{{ result.pred_label }}</span>
+                    </div>
+                </div>
+                
+                <!-- Explanation -->
+                <div class="result-explanation">
+                    <p>{{ result.explanation }}</p>
+                </div>
+                
+                <!-- Probability Section -->
+                <div class="probability-section">
+                    <div class="probability-item">
+                        <div class="prob-header">
+                            <span class="prob-label">Probabilitas High Risk (Class 1)</span>
+                            <span class="prob-value">{{ result.prob_1 }}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill {% if result.pred_class == 1 %}fill-danger{% else %}fill-success{% endif %}" 
+                                 style="width: {{ result.prob_1 }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="probability-item">
+                        <div class="prob-header">
+                            <span class="prob-label">Probabilitas Low Risk (Class 0)</span>
+                            <span class="prob-value">{{ result.prob_0 }}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill fill-success" style="width: {{ result.prob_0 }}%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Threshold Info -->
+                <div class="threshold-info">
+                    <p><strong>Threshold yang digunakan:</strong> {{ result.threshold }}</p>
+                    <p class="threshold-desc">Jika probabilitas High Risk ≥ {{ result.threshold }}, maka diprediksi sebagai High Risk</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+.predict-section {
+    padding: var(--spacing-lg) 0 var(--spacing-xl);
+}
+
+.predict-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-md);
+}
+
+.form-card {
+    padding: var(--spacing-lg);
+}
+
+.form-header {
+    margin-bottom: var(--spacing-xl);
+    text-align: center;
+}
+
+.form-title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: var(--spacing-sm);
+    color: var(--text-primary);
+}
+
+.form-description {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+}
+
+.error-list {
+    list-style: none;
+    padding-left: 0;
+    margin-top: var(--spacing-sm);
+}
+
+.error-list li {
+    padding: var(--spacing-xs) 0;
+    color: var(--neon-pink);
+}
+
+.alert-content h3 {
+    margin-bottom: var(--spacing-sm);
+    color: var(--neon-pink);
+}
+
+/* Result Card */
+.result-card {
+    margin-top: var(--spacing-xl);
+    padding: var(--spacing-lg);
+    animation: slideInUp 0.5s ease-out;
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.result-header {
+    margin-bottom: var(--spacing-lg);
+    text-align: center;
+}
+
+.result-title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    color: var(--text-primary);
+}
+
+.result-body {
+    text-align: center;
+}
+
+.prediction-badge-container {
+    margin-bottom: var(--spacing-xl);
+}
+
+.prediction-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md) var(--spacing-xl);
+    border-radius: var(--radius-lg);
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    font-weight: 700;
+    color: var(--bg-dark-1);
+}
+
+.badge-low-risk {
+    background: linear-gradient(135deg, var(--neon-cyan), #10b981);
+    box-shadow: var(--glow-cyan);
+}
+
+.badge-high-risk {
+    background: linear-gradient(135deg, var(--neon-pink), #ef4444);
+    box-shadow: var(--glow-pink);
+}
+
+.badge-icon {
+    font-size: 1.5em;
+}
+
+.result-explanation {
+    background: var(--glass-bg);
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-xl);
+    border-left: 4px solid var(--neon-cyan);
+}
+
+.result-explanation p {
+    color: var(--text-primary);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.probability-section {
+    margin-bottom: var(--spacing-xl);
+}
+
+.probability-item {
+    margin-bottom: var(--spacing-lg);
+}
+
+.prob-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+}
+
+.prob-label {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.9375rem;
+}
+
+.prob-value {
+    color: var(--neon-cyan);
+    font-weight: 700;
+    font-size: 1.125rem;
+}
+
+.threshold-info {
+    background: var(--glass-bg);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--glass-border);
+}
+
+.threshold-info p {
+    margin: var(--spacing-xs) 0;
+    color: var(--text-primary);
+}
+
+.threshold-desc {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+    .predict-section {
+        padding: var(--spacing-md) 0 var(--spacing-lg);
+    }
+    
+    .predict-container {
+        padding: 0 var(--spacing-sm);
+    }
+    
+    .form-card,
+    .result-card {
+        padding: var(--spacing-md);
+    }
+    
+    .form-header {
+        margin-bottom: var(--spacing-lg);
+    }
+    
+    .prob-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-xs);
+    }
+    
+    .prob-value {
+        align-self: flex-end;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Sample data for HIGH RISK
+const highRiskData = {
+    monthly_income: '500',
+    monthly_expense: '30000',
+    age: '25',
+    has_smartphone: '0',
+    has_wallet: '0',
+    avg_wallet_balance: '1000',
+    on_time_payment_ratio: '0.2',
+    num_loans_taken: '5'
+};
+
+// Sample data for LOW RISK
+const lowRiskData = {
+    monthly_income: '10000',
+    monthly_expense: '5000',
+    age: '35',
+    has_smartphone: '1',
+    has_wallet: '1',
+    avg_wallet_balance: '50000',
+    on_time_payment_ratio: '0.95',
+    num_loans_taken: '1'
+};
+
+// Function to autofill form
+function autofillForm(data) {
+    Object.entries(data).forEach(([key, value]) => {
+        const element = document.getElementById(key);
+        if (element) {
+            element.value = value;
+            element.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    });
+}
+
+// High Risk button
+document.getElementById('autofillHighRiskBtn').addEventListener('click', function() {
+    autofillForm(highRiskData);
+});
+
+// Low Risk button
+document.getElementById('autofillLowRiskBtn').addEventListener('click', function() {
+    autofillForm(lowRiskData);
+});
+
+// Clear form button
+document.getElementById('clearFormBtn').addEventListener('click', function() {
+    document.getElementById('predictForm').reset();
+    document.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+});
+
+// Form validation
+document.getElementById('predictForm').addEventListener('submit', function(e) {
+    let isValid = true;
+    
+    // Validate on_time_payment_ratio
+    const ratio = document.getElementById('on_time_payment_ratio');
+    const ratioValue = parseFloat(ratio.value);
+    const ratioError = document.getElementById('error-on_time_payment_ratio');
+    
+    if (isNaN(ratioValue) || ratioValue < 0 || ratioValue > 1) {
+        ratioError.textContent = 'On-Time Payment Ratio harus antara 0 dan 1!';
+        isValid = false;
+    } else {
+        ratioError.textContent = '';
+    }
+    
+    // Validate numeric fields
+    const numericFields = ['monthly_income', 'monthly_expense', 'age', 'avg_wallet_balance', 'num_loans_taken'];
+    numericFields.forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        const errorEl = document.getElementById('error-' + fieldId);
+        const value = parseFloat(field.value);
+        
+        if (field.value && (isNaN(value) || value < 0)) {
+            errorEl.textContent = 'Nilai harus berupa angka non-negatif!';
+            isValid = false;
+        } else {
+            errorEl.textContent = '';
+        }
+    });
+    
+    if (!isValid) {
+        e.preventDefault();
+        return false;
+    }
+});
+
+{% if result %}
+// Scroll to result
+setTimeout(function() {
+    const resultCard = document.getElementById('resultCard');
+    if (resultCard) {
+        resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}, 300);
+
+// Animate progress bars
+setTimeout(function() {
+    const progressFills = document.querySelectorAll('.progress-fill');
+    progressFills.forEach(fill => {
+        const width = fill.style.width;
+        fill.style.width = '0';
+        setTimeout(() => {
+            fill.style.width = width;
+        }, 100);
+    });
+}, 500);
+{% endif %}
+</script>
+{% endblock %}

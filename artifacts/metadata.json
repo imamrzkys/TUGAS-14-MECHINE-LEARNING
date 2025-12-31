@@ -1,0 +1,15 @@
+{
+  "feature_cols": [
+    "monthly_income",
+    "monthly_expense",
+    "age",
+    "has_smartphone",
+    "has_wallet",
+    "avg_wallet_balance",
+    "on_time_payment_ratio",
+    "num_loans_taken"
+  ],
+  "target_col": "target",
+  "best_threshold": 0.15,
+  "notes": "Inference: preprocess.transform(df[feature_cols]) -> model.predict_proba -> compare with best_threshold"
+}

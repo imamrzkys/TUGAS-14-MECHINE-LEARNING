@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}Home - XGBoost Risk Prediction{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-badge glass-card">
+            <span>Modul 14 — XGBoost</span>
+        </div>
+        
+        <h1 class="hero-title">
+            XGBoost Risk Prediction
+        </h1>
+        
+        <p class="hero-subtitle">
+            Prediksi risiko kredit menggunakan model <strong>XGBoost</strong> dengan threshold tuning optimal. 
+            Dataset 2019 dengan 8 fitur dan target biner (0=Low Risk, 1=High Risk).
+        </p>
+        
+        <div class="hero-buttons">
+            <a href="{{ url_for('predict') }}" class="btn btn-primary btn-lg">
+                Mulai Prediksi
+            </a>
+            <a href="{{ url_for('model_results') }}" class="btn btn-outline btn-lg">
+                Lihat Evaluasi Model
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Metric Cards Section -->
+<section class="metrics-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Performa Model</h2>
+            <p class="section-subtitle">Metrik evaluasi pada test set</p>
+        </div>
+        
+        <div class="metrics-grid">
+            <div class="metric-card glass-card">
+                <div class="metric-icon">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="24" cy="24" r="20" stroke="#4DEEEA" stroke-width="2" fill="none" opacity="0.3"/>
+                        <path d="M14 24 L20 30 L34 16" stroke="#4DEEEA" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h3 class="metric-label">Accuracy</h3>
+                <p class="metric-value">96.53%</p>
+                <div class="metric-bar">
+                    <div class="metric-fill" style="width: 96.53%"></div>
+                </div>
+            </div>
+            
+            <div class="metric-card glass-card">
+                <div class="metric-icon">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M24 8 L30 18 L42 20 L34 28 L36 40 L24 34 L12 40 L14 28 L6 20 L18 18 Z" stroke="#8B5CF6" stroke-width="2" fill="none" opacity="0.3"/>
+                        <circle cx="24" cy="24" r="6" fill="#8B5CF6"/>
+                    </svg>
+                </div>
+                <h3 class="metric-label">Precision</h3>
+                <p class="metric-value">95.00%</p>
+                <div class="metric-bar">
+                    <div class="metric-fill" style="width: 95%"></div>
+                </div>
+            </div>
+            
+            <div class="metric-card glass-card">
+                <div class="metric-icon">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="8" y="12" width="32" height="24" stroke="#FB7185" stroke-width="2" fill="none" opacity="0.3"/>
+                        <line x1="8" y1="24" x2="40" y2="24" stroke="#FB7185" stroke-width="2"/>
+                        <line x1="24" y1="12" x2="24" y2="36" stroke="#FB7185" stroke-width="2"/>
+                    </svg>
+                </div>
+                <h3 class="metric-label">Recall</h3>
+                <p class="metric-value">98.00%</p>
+                <div class="metric-bar">
+                    <div class="metric-fill" style="width: 98%"></div>
+                </div>
+            </div>
+            
+            <div class="metric-card glass-card">
+                <div class="metric-icon">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 36 L16 20 L24 28 L32 12 L40 36" stroke="#4DEEEA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <path d="M8 36 L16 20 L24 28 L32 12 L40 36" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.5"/>
+                    </svg>
+                </div>
+                <h3 class="metric-label">ROC-AUC</h3>
+                <p class="metric-value">0.9964</p>
+                <div class="metric-bar">
+                    <div class="metric-fill" style="width: 99.64%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Dataset Overview Section -->
+<section class="dataset-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Dataset Overview</h2>
+            <p class="section-subtitle">Data Pelatihan 2019 dengan 8 fitur penting</p>
+        </div>
+        
+        <div class="dataset-grid">
+            <div class="dataset-card glass-card">
+                <div class="dataset-icon">📊</div>
+                <h3>Total Records</h3>
+                <p class="dataset-value">2,019</p>
+                <p class="dataset-text">Data pelatihan dan validasi</p>
+            </div>
+            
+            <div class="dataset-card glass-card">
+                <div class="dataset-icon">🔢</div>
+                <h3>Features</h3>
+                <p class="dataset-value">8</p>
+                <p class="dataset-text">monthly_income, age, smartphone, dst.</p>
+            </div>
+            
+            <div class="dataset-card glass-card">
+                <div class="dataset-icon">🎲</div>
+                <h3>Target Classes</h3>
+                <p class="dataset-value">2</p>
+                <p class="dataset-text">0 = Low Risk, 1 = High Risk</p>
+            </div>
+            
+            <div class="dataset-card glass-card">
+                <div class="dataset-icon">🤖</div>
+                <h3>Algorithm</h3>
+                <p class="dataset-value">XGBoost</p>
+                <p class="dataset-text">Gradient Boosting Framework</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Fitur Aplikasi</h2>
+            <p class="section-subtitle">Eksplorasi dan analisis data dengan mudah</p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-box glass-card">
+                <div class="feature-icon">📊</div>
+                <h3>EDA & Visualisasi</h3>
+                <p>Lihat distribusi data, korelasi antar fitur, dan analisis eksploratori lengkap dengan visualisasi interaktif.</p>
+            </div>
+            
+            <div class="feature-box glass-card">
+                <div class="feature-icon">🤖</div>
+                <h3>Hasil Model</h3>
+                <p>Confusion matrix, ROC curve, feature importance, dan metrik evaluasi lainnya dengan penjelasan detail.</p>
+            </div>
+            
+            <div class="feature-box glass-card">
+                <div class="feature-icon">🔮</div>
+                <h3>Prediksi Real-time</h3>
+                <p>Input data dan dapatkan prediksi risiko instan dengan probabilitas dan penjelasan yang mudah dipahami.</p>
+            </div>
+            
+            <div class="feature-box glass-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Fast & Reliable</h3>
+                <p>Model yang telah dioptimasi dengan threshold tuning untuk akurasi maksimal dan kecepatan prediksi tinggi.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+/* Hero Section */
+.hero-section {
+    padding: var(--spacing-xl) 0 var(--spacing-lg);
+    text-align: center;
+    position: relative;
+}
+
+.hero-badge {
+    display: inline-block;
+    padding: var(--spacing-xs) var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+    border-radius: 50px;
+}
+
+.hero-badge span {
+    color: var(--neon-cyan);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.hero-title {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    font-weight: 800;
+    margin-bottom: var(--spacing-md);
+    line-height: 1.2;
+    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-xl);
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.7;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Metrics Section */
+.metrics-section {
+    padding: var(--spacing-xl) 0;
+}
+
+.section-title {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    margin-bottom: var(--spacing-md);
+    color: var(--text-primary);
+}
+
+.section-subtitle {
+    color: var(--text-secondary);
+    font-size: clamp(0.9375rem, 2vw, 1.125rem);
+}
+
+/* Dataset Section */
+.dataset-section {
+    padding: var(--spacing-xl) 0;
+}
+
+.dataset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+.dataset-card {
+    text-align: center;
+    padding: var(--spacing-lg);
+}
+
+.dataset-icon {
+    font-size: 3rem;
+    margin-bottom: var(--spacing-md);
+    filter: drop-shadow(0 0 10px rgba(77, 238, 234, 0.5));
+}
+
+.dataset-card h3 {
+    font-size: 1.25rem;
+    margin-bottom: var(--spacing-md);
+    color: var(--text-primary);
+}
+
+.dataset-value {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: var(--spacing-sm);
+}
+
+.dataset-text {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+}
+
+/* Features Section */
+.features-section {
+    padding: var(--spacing-xl) 0;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+.feature-box {
+    padding: var(--spacing-lg);
+    text-align: center;
+}
+
+.feature-icon {
+    font-size: 3rem;
+    margin-bottom: var(--spacing-md);
+    filter: drop-shadow(0 0 10px rgba(77, 238, 234, 0.5));
+}
+
+.feature-box h3 {
+    font-size: 1.375rem;
+    margin-bottom: var(--spacing-md);
+    color: var(--text-primary);
+}
+
+.feature-box p {
+    color: var(--text-secondary);
+    line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+    .hero-section {
+        padding: var(--spacing-lg) 0;
+    }
+    
+    .metrics-section,
+    .dataset-section,
+    .features-section {
+        padding: var(--spacing-lg) 0;
+    }
+    
+    .dataset-grid,
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .section-header {
+        margin-bottom: var(--spacing-lg);
+    }
+}
+</style>
+{% endblock %}
